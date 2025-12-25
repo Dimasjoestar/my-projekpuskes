@@ -1,0 +1,40 @@
+node.exe : Loaded 
+Prisma config from 
+prisma.config.ts.
+At line:1 char:1
++ & "C:\Program Files
+\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo 
+...
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (Loaded    
+ Prisma c...isma.    
+config.ts.:Strin    
+g) [], RemoteExc    
+eption
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+
+Prisma schema loaded 
+from 
+prisma\schema.prisma.
+Datasource "db": MySQL database "defaultdb" at "mysql-projekku-projekpuskes.k.aivencloud.com:25692"
+
+Error: P1011: Error 
+opening a TLS 
+connection: A 
+certificate chain 
+processed, but 
+terminated in a root 
+certificate which is 
+not trusted by the 
+trust provider. (os 
+error -2146762487)

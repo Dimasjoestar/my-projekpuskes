@@ -1,0 +1,262 @@
+// Prisma 7 Schema for SI-PUSKES
+// Healthcare Information System for Puskesmas
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ==================== USER ====================
+
+model User {
+  idUser      String   @id @default(cuid())
+  username    String   @unique
+  password    String
+  namaLengkap String
+  role        UserRole
+  aktif       Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  kunjunganDibuat    Kunjungan[]  @relation("PetugasPendaftaran")
+  rekamMedisDibuat   RekamMedis[] @relation("Dokter")
+  resepDibuat        Resep[]      @relation("DokterResep")
+  pembayaranDiproses Pembayaran[] @relation("Kasir")
+
+  @@map("users")
+}
+
+enum UserRole {
+  pendaftaran
+  dokter
+  apoteker
+  kepalaPuskesmas
+  admin
+}
+
+// ==================== PASIEN ====================
+
+model Pasien {
+  idPasien      String         @id @default(cuid())
+  noRM          String         @unique
+  nik           String         @unique
+  namaLengkap   String
+  tempatLahir   String
+  tanggalLahir  DateTime
+  jenisKelamin  JenisKelamin
+  alamat        String         @db.Text
+  noTelepon     String?
+  noBPJS        String?
+  golonganDarah GolonganDarah?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  kunjungan  Kunjungan[]
+  rekamMedis RekamMedis[]
+
+  @@map("pasien")
+}
+
+enum JenisKelamin {
+  L
+  P
+}
+
+enum GolonganDarah {
+  A
+  B
+  AB
+  O
+}
+
+// ==================== POLI ====================
+
+model Poli {
+  idPoli    String  @id @default(cuid())
+  namaPoli  String
+  deskripsi String? @db.Text
+  aktif     Boolean @default(true)
+
+  kunjungan Kunjungan[]
+
+  @@map("poli")
+}
+
+// ==================== KUNJUNGAN ====================
+
+model Kunjungan {
+  idKunjungan       String          @id @default(cuid())
+  idPasien          String
+  idPoli            String
+  idUserPendaftaran String
+  tanggalKunjungan  DateTime        @default(now())
+  nomorAntrean      String
+  jenisPembayaran   JenisPembayaran
+  status            StatusKunjungan @default(menunggu)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  pasien             Pasien      @relation(fields: [idPasien], references: [idPasien])
+  poli               Poli        @relation(fields: [idPoli], references: [idPoli])
+  petugasPendaftaran User        @relation("PetugasPendaftaran", fields: [idUserPendaftaran], references: [idUser])
+  rekamMedis         RekamMedis?
+  resep              Resep[]
+  pembayaran         Pembayaran?
+  klaimBPJS          KlaimBPJS?
+
+  @@map("kunjungan")
+}
+
+enum JenisPembayaran {
+  umum
+  bpjs
+}
+
+enum StatusKunjungan {
+  menunggu
+  diperiksa
+  selesai
+  batal
+}
+
+// ==================== REKAM MEDIS ====================
+
+model RekamMedis {
+  idRekamMedis       String   @id @default(cuid())
+  idKunjungan        String   @unique
+  idPasien           String
+  idDokter           String
+  tanggalPemeriksaan DateTime @default(now())
+  keluhan            String   @db.Text
+  tekananDarah       String?
+  detak              Int?
+  suhu               Float?
+  beratBadan         Float?
+  tinggiBadan        Float?
+  hasilPemeriksaan   String   @db.Text
+  diagnosis          String   @db.Text
+  tindakan           String?  @db.Text
+  catatan            String?  @db.Text
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  kunjungan Kunjungan @relation(fields: [idKunjungan], references: [idKunjungan])
+  pasien    Pasien    @relation(fields: [idPasien], references: [idPasien])
+  dokter    User      @relation("Dokter", fields: [idDokter], references: [idUser])
+  resep     Resep[]
+
+  @@map("rekam_medis")
+}
+
+// ==================== OBAT ====================
+
+model Obat {
+  idObat    String  @id @default(cuid())
+  kodeObat  String  @unique
+  namaObat  String
+  satuan    String
+  stok      Int     @default(0)
+  harga     Int     @default(0)
+  deskripsi String? @db.Text
+  aktif     Boolean @default(true)
+
+  detailResep DetailResep[]
+
+  @@map("obat")
+}
+
+// ==================== RESEP ====================
+
+model Resep {
+  idResep      String      @id @default(cuid())
+  idRekamMedis String
+  idKunjungan  String
+  idDokter     String
+  tanggalResep DateTime    @default(now())
+  status       StatusResep @default(menunggu)
+  catatan      String?     @db.Text
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  rekamMedis  RekamMedis    @relation(fields: [idRekamMedis], references: [idRekamMedis])
+  kunjungan   Kunjungan     @relation(fields: [idKunjungan], references: [idKunjungan])
+  dokter      User          @relation("DokterResep", fields: [idDokter], references: [idUser])
+  detailResep DetailResep[]
+
+  @@map("resep")
+}
+
+enum StatusResep {
+  menunggu
+  diproses
+  selesai
+  obat_tidak_lengkap
+}
+
+model DetailResep {
+  idDetailResep String  @id @default(cuid())
+  idResep       String
+  idObat        String
+  jumlah        Int
+  aturanPakai   String
+  tersedia      Boolean @default(true)
+
+  resep Resep @relation(fields: [idResep], references: [idResep])
+  obat  Obat  @relation(fields: [idObat], references: [idObat])
+
+  @@map("detail_resep")
+}
+
+// ==================== PEMBAYARAN ====================
+
+model Pembayaran {
+  idPembayaran     String           @id @default(cuid())
+  idKunjungan      String           @unique
+  totalBiaya       Int              @default(0)
+  biayaPendaftaran Int              @default(0)
+  biayaPemeriksaan Int              @default(0)
+  biayaObat        Int              @default(0)
+  status           StatusPembayaran @default(belum_bayar)
+  tanggalBayar     DateTime?
+  idUserKasir      String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  kunjungan Kunjungan @relation(fields: [idKunjungan], references: [idKunjungan])
+  kasir     User?     @relation("Kasir", fields: [idUserKasir], references: [idUser])
+
+  @@map("pembayaran")
+}
+
+enum StatusPembayaran {
+  belum_bayar
+  lunas
+  klaim_bpjs
+}
+
+// ==================== KLAIM BPJS ====================
+
+model KlaimBPJS {
+  idKlaim      String      @id @default(cuid())
+  idKunjungan  String      @unique
+  noBPJS       String
+  tanggalKlaim DateTime    @default(now())
+  totalKlaim   Int         @default(0)
+  statusKlaim  StatusKlaim @default(pending)
+  catatan      String?     @db.Text
+  createdAt    DateTime    @default(now())
+
+  kunjungan Kunjungan @relation(fields: [idKunjungan], references: [idKunjungan])
+
+  @@map("klaim_bpjs")
+}
+
+enum StatusKlaim {
+  pending
+  terverifikasi
+  ditolak
+}

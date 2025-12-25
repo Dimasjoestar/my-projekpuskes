@@ -1,0 +1,70 @@
+﻿node.exe : Prisma 
+schema loaded from 
+prisma\schema.prisma.
+At line:1 char:1
++ & "C:\Program Files
+\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo 
+...
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (Prisma    
+ schema l...\sche    
+ma.prisma.:Strin    
+g) [], RemoteExc    
+eption
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+
+Error: Prisma schema 
+validation - 
+(validate wasm)
+Error code: P1012
+[1;91merror[0m: 
+[1mThe datasource 
+property `url` is no 
+longer supported in 
+schema files. Move 
+connection URLs for 
+Migrate to 
+`prisma.config.ts` 
+and pass either 
+`adapter` for a 
+direct database 
+connection or 
+`accelerateUrl` for 
+Accelerate to the 
+`PrismaClient` 
+constructor. See http
+s://pris.ly/d/config-
+datasource and https:
+//pris.ly/d/prisma7-c
+lient-config[0m
+  [1;94m-->[0m  [4
+mprisma\schema.prisma
+:10[0m
+[1;94m   | [0m
+[1;94m 9 | [0m  
+provider = "mysql"
+[1;94m10 | [0m  
+[1;91murl      = "my
+sql://avnadmin:AVNS_G
+UhsNYY_IA-5JFX3yR_@my
+sql-projekku-projekpu
+skes.k.aivencloud.com
+:25692/defaultdb"[0m
+[1;94m   | [0m
+
+Validation Error 
+Count: 1
+[Context: validate]
+
+Prisma CLI Version : 
+7.2.0
